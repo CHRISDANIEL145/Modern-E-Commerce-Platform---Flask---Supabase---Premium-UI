@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Mobile Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">📱</span>
+                <span>Mobile Store</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">🏠 Home</a>
+                <a href="{{ url_for('cart') }}" class="nav-link active">🛒 Cart</a>
+                <a href="{{ url_for('feedback') }}" class="nav-link">💬 Feedback</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">🚪 Logout</a>
+            </div>
+            <div class="nav-user">👤 {{ user_name }}</div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+                <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main-container">
+        <div class="page-header">
+            <h1>🛒 Shopping Cart</h1>
+            <p>Review your items before checkout</p>
+        </div>
+
+        {% if cart_items %}
+        <div class="cart-container">
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="cart-item-image" onerror="this.src='https://via.placeholder.com/100x100/4A90E2/ffffff?text=Phone'">
+                    <div class="cart-item-info">
+                        <h3 class="cart-item-name">{{ item.name }}</h3>
+                        <p class="cart-item-brand">{{ item.brand }}</p>
+                        <p class="cart-item-price">${{ "%.2f"|format(item.price) }}</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="qty-btn qty-decrease" data-cart-id="{{ item.cart_id }}">-</button>
+                        <input type="number" class="qty-input" value="{{ item.quantity }}" min="1" max="99" data-cart-id="{{ item.cart_id }}">
+                        <button class="qty-btn qty-increase" data-cart-id="{{ item.cart_id }}">+</button>
+                    </div>
+                    <div class="cart-item-total">
+                        <span class="subtotal-amount" data-price="{{ item.price }}" data-quantity="{{ item.quantity }}">${{ "%.2f"|format(item.subtotal) }}</span>
+                    </div>
+                    <button class="cart-item-remove" data-cart-id="{{ item.cart_id }}" title="Remove item">🗑️</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">${{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (10%):</span>
+                    <span id="cart-tax">${{ "%.2f"|format(total * 0.1) }}</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <strong>Total:</strong>
+                    <strong id="cart-total">${{ "%.2f"|format(total * 1.1) }}</strong>
+                </div>
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <button type="submit" class="btn-primary btn-block">💳 Proceed to Checkout</button>
+                </form>
+                <a href="{{ url_for('home') }}" class="btn-secondary btn-block" style="display: block; text-align: center; margin-top: 1rem; padding: 0.875rem; text-decoration: none;">🛍️ Continue Shopping</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <div style="font-size: 5rem; margin-bottom: 1rem;">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added any items to your cart yet.</p>
+            <a href="{{ url_for('home') }}" class="btn-primary" style="display: inline-block; margin-top: 1.5rem; text-decoration: none;">🛍️ Start Shopping</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Mobile Store. Final Year Project.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
